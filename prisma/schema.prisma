@@ -1,0 +1,99 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id           String                @id @default(cuid())
+  featured     Boolean               @default(false)
+  published    Boolean               @default(true)
+  images       ProjectImage[]
+  translations ProjectTranslation[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+}
+
+model ProjectTranslation {
+  id          String  @id @default(cuid())
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  language    String  // 'nl' or 'fr'
+  title       String
+  description Json    // TipTap JSON content
+  materials   String[]
+  
+  @@unique([projectId, language])
+}
+
+model ProjectImage {
+  id           String  @id @default(cuid())
+  projectId    String
+  project      Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  originalUrl  String
+  thumbnailUrl String
+  alt          String
+  order        Int     @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model ContentPage {
+  id           String                   @id @default(cuid())
+  slug         String                   @unique
+  published    Boolean                  @default(true)
+  translations ContentPageTranslation[]
+  updatedAt    DateTime                 @updatedAt
+}
+
+model ContentPageTranslation {
+  id          String      @id @default(cuid())
+  pageId      String
+  page        ContentPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  language    String      // 'nl' or 'fr'
+  title       String
+  content     Json        // TipTap JSON content
+  
+  @@unique([pageId, language])
+}
+
+model ContactMessage {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  projectType String
+  message     String
+  read        Boolean  @default(false)
+  replied     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+}
+
+model CookieConsent {
+  id          String   @id @default(cuid())
+  sessionId   String   @unique
+  essential   Boolean  @default(true)
+  analytics   Boolean  @default(false)
+  marketing   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UserPreferences {
+  id          String   @id @default(cuid())
+  sessionId   String   @unique
+  language    String   @default("nl") // 'nl' or 'fr'
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
