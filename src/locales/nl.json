@@ -1,0 +1,14 @@
+{
+  "navigation": {
+    "home": "Home",
+    "projects": "Projecten",
+    "about": "Over",
+    "contact": "Contact"
+  },
+  "common": {
+    "loading": "Laden...",
+    "error": "Er is een fout opgetreden",
+    "submit": "Versturen",
+    "cancel": "Annuleren"
+  }
+}
